@@ -59,6 +59,8 @@
 		<property name="dataSource" ref="inflowDatasource" />
 	</bean>
 
+	<tx:annotation-driven transaction-manager="inflowTxManager" />
+
 	<bean id="inflowDatasource"
 		class="org.springframework.jdbc.datasource.DriverManagerDataSource">
 		<property name="driverClassName">
