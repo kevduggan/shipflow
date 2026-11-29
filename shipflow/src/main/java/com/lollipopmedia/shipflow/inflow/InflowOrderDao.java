@@ -128,12 +128,16 @@ public class InflowOrderDao {
 			logger.error("Looks like their was no matching product for the SKU '"+getEscapedSKU(order)+"'",e);
 			return;
 		}
-		int existingQty = getExistingQuantity(prodId);
+		Integer existingQty = getExistingQuantity(prodId);
+		if(existingQty == null){
+			logger.error("Looks like their was no stock at location 100 for the SKU '"+getEscapedSKU(order)+"'", new EmptyResultDataAccessException(1));
+			return;
+		}
 		int updatedQty = existingQty - order.getQuantity();
 		Double standardCost = (Double) jdbcTemplate.queryForObject(String.format(standardCostQuery,prodId), Double.class); 
 
 		updateInventoryLogDetails(order.getQuantity(), existingQty, updatedQty, date, invLogId, order, prodId);
-		updateInventoryQtyTotal(updatedQty, prodId);
+		updateInventoryQtyTotal(updatedQty, order.getQuantity(), prodId);
 		updateCostLogDetail(invLogCostId, order.getQuantity(), existingQty, updatedQty, prodId, date, standardCost);
 		addSalesOrderLine(soId, lineNumber, order, prodId, standardCost, date);
 
@@ -163,13 +167,13 @@ public class InflowOrderDao {
 	 * @param updatedQty
 	 * @param prodId
 	 */
-	private void updateInventoryQtyTotal(int updatedQty, int prodId) {
-		String invQtyQuery = "UPDATE BASE_InventoryQuantityTotal SET QuantityOnHand = " + updatedQty + " WHERE ProdId = " +prodId;
+	private void updateInventoryQtyTotal(int updatedQty, int quantitySold, int prodId) {
+		String invQtyQuery = "UPDATE BASE_InventoryQuantityTotal SET QuantityOnHand = QuantityOnHand - " + quantitySold + " WHERE ProdId = " +prodId;
 		jdbcTemplate.execute(invQtyQuery);
 		
 		String invQuery = "UPDATE BASE_Inventory SET Quantity = " + updatedQty + " WHERE LocationId = 100 AND Sublocation = '' AND ProdId = "+prodId;
 		jdbcTemplate.execute(invQuery);
-		String invCostQuery = "UPDATE BASE_InventoryCost SET InventoryCount = " + updatedQty + " WHERE ProdId = "+prodId;
+		String invCostQuery = "UPDATE BASE_InventoryCost SET InventoryCount = InventoryCount - " + quantitySold + " WHERE ProdId = "+prodId;
 		jdbcTemplate.execute(invCostQuery);
 	}
 	
@@ -193,10 +197,14 @@ public class InflowOrderDao {
 	 * @param prodId
 	 * @return
 	 */
-	private int getExistingQuantity(int prodId) {
-		String existingQuantityQuery = "Select quantity from base_inventory where ProdId="+prodId;
-		int qty = jdbcTemplate.queryForInt(existingQuantityQuery);
-		return qty;
+	private Integer getExistingQuantity(int prodId) {
+		String existingQuantityQuery = "Select quantity from base_inventory where LocationId = 100 AND Sublocation = '' AND ProdId="+prodId;
+		try{
+			return jdbcTemplate.queryForInt(existingQuantityQuery);
+		}
+		catch(EmptyResultDataAccessException e){
+			return null;
+		}
 	}
 
 	/**
