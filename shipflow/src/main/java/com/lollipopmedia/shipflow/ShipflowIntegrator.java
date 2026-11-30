@@ -27,16 +27,18 @@ public class ShipflowIntegrator
 	
 	Logger logger = Logger.getLogger(ShipflowIntegrator.class);
 	
-	public void transferOrders(){
+	public boolean transferOrders(){
 		try{
 			logger.info("Starting Shipflow");
 			List<Order> orders = ordersDao.findAllSKUAndQtyPairs();
 			logger.info(orders.size()+" orders about to be imported." );
 			inflowOrdersDao.updateInflow(orders);
 			logger.info("Shipflow transfer complete");
+			return true;
 		}
 		catch(Exception e){
 			logger.error("SHIPFLOW ran but there was an error! Ring Kevin!", e);
+			return false;
 		}
 	}	
 

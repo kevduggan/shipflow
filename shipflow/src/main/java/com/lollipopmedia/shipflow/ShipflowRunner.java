@@ -25,7 +25,7 @@ public class ShipflowRunner {
     
     private void start(String[] args) {
         
-        integrator.transferOrders();
-        System.exit(1);
+        boolean transferred = integrator.transferOrders();
+        System.exit(transferred ? 0 : 1);
     }
 }
