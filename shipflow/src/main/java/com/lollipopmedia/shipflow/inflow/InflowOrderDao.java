@@ -83,7 +83,7 @@ public class InflowOrderDao {
 	 */
 	private void updateInventoryLogBatch(Integer soId, int orderNum, String date) {
 		String logBatchQuery = "INSERT INTO BASE_InventoryLogBatch (BatchDate, TransactionDate, BatchType, RecordId, Remarks, CreatedUserId, CreatedDttm)" + 
-								"VALUES ('"+date+"', '"+date+"', %d,"+soId+", "+ORDER_NUM_PREFIX+orderIdFormatter.format(orderNum)+", 100, '"+date+"')";
+								"VALUES ('"+date+"', '"+date+"', %d,"+soId+", '"+ORDER_NUM_PREFIX+orderIdFormatter.format(orderNum)+"', 100, '"+date+"')";
 		jdbcTemplate.execute(String.format(logBatchQuery,3));
 		jdbcTemplate.execute(String.format(logBatchQuery,4));
 		
@@ -98,7 +98,7 @@ public class InflowOrderDao {
 	private void updateInventoryCostLogBatch(Integer invLogId, Integer soId,
 			int orderNum, String date) {
 		String costLogBatchQuery = "INSERT INTO BASE_InventoryCostLogBatch (TransactionDate, BatchType, RecordId, Remarks, InventoryLogBatchId, CreatedUserId, CreatedDttm)" + 
-									"VALUES ('"+date+"', %d, "+soId+", "+ORDER_NUM_PREFIX+orderIdFormatter.format(orderNum)+", %d, 100, '"+date+"')";
+									"VALUES ('"+date+"', %d, "+soId+", '"+ORDER_NUM_PREFIX+orderIdFormatter.format(orderNum)+"', %d, 100, '"+date+"')";
 		jdbcTemplate.execute(String.format(costLogBatchQuery,3,invLogId-1));
 		jdbcTemplate.execute(String.format(costLogBatchQuery,4,invLogId));
 	}
